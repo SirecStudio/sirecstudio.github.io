@@ -86,6 +86,7 @@ SS-Weapons V1.1 rebuilds the whole gunsmith experience. The old book UI is repla
 * NUI callbacks `escape`, `nothing` and `rotatewep` never answered the UI.
 * Melee preview did not strip the previous material before applying a new one.
 * Store `open` message ignored per-store serial / label settings.
+* Player shops (SS-PlayerShops): purchases were refused with "not enough money" because no price reached the shop, custom serial / name showed "+ $0" although the shop never applied them, and after visiting a player shop the normal stores displayed the player-shop prices. Player shops now charge their own listed price, hide the custom serial / name options and sell ammo one unit per purchase; normal store prices are no longer touched.
 
 ***
 
