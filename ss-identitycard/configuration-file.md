@@ -79,7 +79,7 @@ Config = {
     --=====================================================================
 
     FakeIdentityCardItem = "salt", -- usable inventory item for the fake ID card
-    PayFakeId = 250, -- false = disable fake registration price | number = price
+    PayFakeId = 250, -- false = free fake registration | number = price
     PayFakeCopyId = 150, -- false = free fake copy | number = fake copy price
     Only1FakeId = false, -- true = player can only ever keep one fake ID at a time
     PayDeleteFakeId = 1000, -- false = free delete | number = delete fake ID price
@@ -96,9 +96,13 @@ Config = {
     ReplaceBlackListJobs = "Unemployed", -- replacement text shown instead of blacklisted job
     FakeIdDefaultJob = "Unemployed", -- job text always shown on fake identity cards
 
-    -- Which jobs are allowed to inspect / stamp / work with identity card data.
-    -- false = everyone can interact with this part of the script
+    -- Which jobs are allowed to use the immigration stamp and to register a citizen from SS-Archives.
+    -- Checked on the server. false = everyone
     PoliceJobs = false, -- example: {"police", "marshall"}
+
+    -- Staff groups allowed to delete a player's identity from SS-Admin (checked on the server).
+    -- Players with the ACE "ssadmin.power", "group.admin", "group.superadmin", "group.mod" or "command" are always allowed.
+    AdminGroups = {"admin", "superadmin", "moderator", "mod", "owner"},
 
     --=====================================================================
     -- AGE / SERVER LORE SETTINGS
@@ -113,6 +117,15 @@ Config = {
     --=====================================================================
 
     UseAnimProp = true, -- true = show card prop + animation while presenting the ID
+
+    -- How the identity card looks on screen:
+    -- "leather"     = 1890 leather pocket booklet "Citizen's Papers" (ivory pages, red ruled frame)
+    -- "certificate" = 1890 engraved green certificate with eagle and wax seal
+    -- "sheriff"     = 1890 brown frontier papers "County Registry - Sheriff's Office"
+    -- "classic"     = the original card
+    CardStyle = "leather",
+    ShowDistance = 3.0, -- how close another player must be to see the card you present
+    NpcSpawnDistance = 80.0, -- office NPCs exist only while a player is this close (saves resources)
 
     --=====================================================================
     -- NATIONAL REGISTRATION OFFICES
@@ -175,8 +188,8 @@ Config = {
         [6] = {
             City = "Annesburg",
             FakeServices = false,
-            Name = "Oficiul Postal Annesburg",
-            Desc = "Oficiu Postal",             
+            Name = "Annesburg Post Office",
+            Desc = "POST OFFICE",
             NpcModel = "s_m_m_nbxriverboatguards_01",
             Pos = {2938.853759765625, 1286.9677734375, 43.75288391113281, -22.61572074890136},
             Distance = 3.0,
@@ -204,14 +217,17 @@ EXPORTS / CALLBACK USAGE
    Returns a specific identity card from the server by record ID.
 
 4) SSCORE.TriggerServerCallback("SS-IDENTITYCARD:SERVER:GETDATA", function(allIds)
-   Returns all identity cards.
+   Returns all identity cards (cached on the server, refreshed at most every 10 minutes).
 end)
 
 5) SSCORE.TriggerServerCallback("S!r@#Blu$$-SS-ARCHIVES:SERVER:GETIDCARD", function(idCard)
    Returns one specific identity card by ID number / record ID.
 end, idcard)
 
-REGISTER THROUGH TRIGGER WITH THESE FIELDS:
+REGISTER THROUGH TRIGGER WITH THESE FIELDS (client side):
+The server validates everything: the card always gets the character's own name, the player must not
+already have a real card, the age must be between MinYears and MaxYears, PayRegistration is charged,
+and a malformed / already used recordid is replaced by a new one.
 local info = {
     year = "1855",
     eyes = "blue",
@@ -230,7 +246,5 @@ local info = {
 }
 TriggerServerEvent("S!r@#Blu$$-SS-IDENTITYCARD:SERVER:REGISTERID", info)
 ]]
-
 ```
 {% endcode %}
-
