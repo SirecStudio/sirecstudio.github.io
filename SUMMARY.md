@@ -38,6 +38,7 @@
   * [Configuration File](ss-identitycard/configuration-file.md)
   * [Configuration Helps](ss-identitycard/configuration-helps.md)
   * [Change logs](ss-identitycard/change-logs.md)
+    * [SS-IdentityCard V4.6](ss-identitycard/change-logs/ss-identitycard-v4.6.md)
     * [SS-IdentityCard V4.5](ss-identitycard/change-logs/ss-identitycard-v4.5.md)
     * [SS-IdentityCard V4.4](ss-identitycard/change-logs/ss-identitycard-v4.4.md)
 * [SS-Archives](ss-archives.md)
