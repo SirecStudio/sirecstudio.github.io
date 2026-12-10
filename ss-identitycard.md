@@ -4,17 +4,13 @@ description: SS-IdentityCard documentation
 
 # SS-IdentityCard
 
-<figure><img src=".gitbook/assets/Screenshot 2026-05-25 163821 copia (1).png" alt=""><figcaption></figcaption></figure>
+![SS-IdentityCard RedM Script](.gitbook/assets/SS-IdentityCard-banner.jpg)
 
 **Overview**
-
-
 
 **SS-IdentityCard** is a **fully customizable identity system** for FiveM, designed to integrate seamlessly into roleplay servers. This system allows players to **register their real or fake identity**, providing them with an **in-game ID card** that can be used for various roleplay interactions, police verifications, and business transactions.
 
 With **support for fake identities**, immigration stamps, and seamless integration with **other SS scripts**, SS-IdentityCard enhances realism while allowing for unique RP scenarios such as **criminal identity forgery** or **law enforcement identity checks**.
-
-
 
 * **Real & Fake Identity System**
   * Players can register a **real identity card** with their personal details.
@@ -44,4 +40,3 @@ With **support for fake identities**, immigration stamps, and seamless integrati
   * **Server-specific birth years** and age limits.
   * **Police access restrictions** to ID verifications.
   * **Synced with in-game economy**, allowing ID payments to be redirected to police funds.
-
