@@ -2,7 +2,7 @@
 
 ## SS-Archives Setup & Configuration Guide
 
-SS-Archives is a police archive system for RedM. It supports citizen search, dossier management, jail/prison logic, property and store seizure, officer notes, webhook logs, and integration with SS-IdentityCard.
+SS-Archives is a police archive system for RedM (VORP). It supports citizen search, dossier management, jail/prison logic, property and store seizure, officer notes, webhook logs, and integration with SS-IdentityCard.
 
 This guide is written for server owners who want to install, configure, and test the script safely, even without deep Lua knowledge.
 
@@ -12,17 +12,18 @@ This guide is written for server owners who want to install, configure, and test
 
 SS-Archives includes:
 
-* Sheriff archive UI for allowed police/government jobs.
+* Sheriff archive UI for allowed police/government jobs, in four book styles (`BookStyle`).
 * Citizen search and identity record access.
 * Dossier creation with fine, jail, work, bounty, and penal status.
-* Dossier deletion with grade restrictions.
+* Dossier deletion with grade restrictions (the book asks twice).
 * Archive notes on citizens.
 * Identity card creation from the archive through `SS-IdentityCard`.
 * Automatic jail and manual jail flows.
 * Prison canteen, prison work, and sentence reduction while online.
-* Property and store seizure/unseizure support.
+* Property and store seizure/unseizure and transfer support.
 * Internal officer notes board stored in server memory.
 * Webhook logs for important archive actions.
+* Server-side checks for every action: job, grade and upper limits for fine, jail, work and bounty.
 
 ***
 
@@ -56,13 +57,13 @@ If you do not use an optional integration, disable it in `config.lua`.
 
 Place the script in your server resources folder:
 
-```text
+```
 resources/[scripts]/SS-Archives
 ```
 
 Keep the resource folder name exactly:
 
-```text
+```
 SS-Archives
 ```
 
@@ -70,16 +71,20 @@ SS-Archives
 
 Import the main archive SQL file:
 
-```text
+```
 EXTRA/sql.sql
 ```
 
-Optional or update SQL files:
+This is needed only for a **new install**.
 
-```text
+Since 3.8 the script adds what is missing by itself at start: the notes table (`ss_archivesnotes`), the `work` column and two indexes. The update files below are kept only for a manual install:
+
+```
 EXTRA/sql-notes.sql
 EXTRA/sql-work-update.sql
 ```
+
+Updating from 3.7 needs **no SQL import**.
 
 Main tables used by this script:
 
@@ -98,6 +103,8 @@ Recommended start order:
 
 ```cfg
 ensure ghmattimysql
+ensure menuapi
+ensure PolyZone
 ensure SS-Core
 ensure SS-IdentityCard
 ensure SS-Archives
@@ -109,6 +116,15 @@ If you use property, store, or bounty integrations, make sure those resources al
 
 After importing SQL and checking the start order, restart the server and test the archive flow in-game.
 
+### Updating From 3.7
+
+1. Download SS-Archives again from the website.
+2. Replace the whole resource folder, but keep your own values from `config.lua` and `config.js` (and your `l/l.lua` if you edited the texts).
+3. Add `BookStyle = "casefile"` to your `config.lua` (or `"ledger"`, `"docket"`, `"classic"`). Without this line the book stays classic.
+4. Restart the server. No SQL to import.
+
+New config keys have defaults, so an old `config.lua` still works.
+
 ***
 
 ## Main Files
@@ -116,7 +132,7 @@ After importing SQL and checking the start order, restart the server and test th
 * `fxmanifest.lua`: Resource manifest.
 * `config.lua`: Main configuration.
 * `l/l.lua`: Server/client translations.
-* `config.js`: Archive UI texts.
+* `config.js`: Archive UI texts, including the printed texts of the pages.
 * `c/c.lua`: Client logic.
 * `s/s.lua`: Server logic.
 * `UI/UI.html`: Archive UI page.
@@ -127,7 +143,7 @@ After importing SQL and checking the start order, restart the server and test th
 
 Languages are configured in:
 
-```text
+```
 l/l.lua
 ```
 
@@ -161,7 +177,7 @@ Important:
 
 Open:
 
-```text
+```
 config.lua
 ```
 
@@ -170,7 +186,8 @@ The file is grouped into clear sections so you can change values without touchin
 ### General Settings
 
 ```lua
-Dev = true
+Dev = false
+BookStyle = "casefile"
 Language = "EN"
 WebHook = ""
 Key = 0xD9D0E1C0
@@ -179,16 +196,47 @@ ServerYear = "1905"
 ```
 
 * `Dev`: Use `true` while testing. Use `false` on live servers.
+* `BookStyle`: Look of the archive book. See **Book Style** below.
 * `Language`: Translation language used by the script.
 * `WebHook`: Discord webhook URL for archive action logs.
 * `Key`: Interaction key used by menu prompts.
 * `Align`: Menu alignment.
 * `ServerYear`: Lore/server year printed on archive records.
 
+### Book Style
+
+```lua
+BookStyle = "casefile"
+```
+
+* `"casefile"`: Detective agency case file, manila folder, typewriter.
+* `"ledger"`: Oxblood leather sheriff's ledger, gilt star.
+* `"docket"`: Green cloth court docket, engraved capitals.
+* `"classic"`: The original SS-Archives art.
+
+The pages and the buttons are the same in every style. If the line is missing, the book is classic. Photos of each style are on the [Preview](preview.md) page.
+
+### Parts Of The Book
+
+```lua
+CreateIdentity = true
+OfficerNotes = true
+CitizenNotes = true
+Property = true
+```
+
+* `CreateIdentity`: The "Create Identity" tab, where an officer registers a citizen's identity.
+* `OfficerNotes`: The "Officer Notes" slip, the notes officers leave for each other.
+* `CitizenNotes`: The "Notes" paper next to a citizen's page.
+* `Property`: The "Property" slip: houses / stores list, seizure and transfer.
+
+`false` hides that part for everybody and the script refuses it. A missing line means on.
+
 ### Job & Permission Settings
 
 ```lua
 AllowedJobs = {"Guvernator", "marshal", "sheriff", "police"}
+PropertyOnly = {"Primar"}
 OfficerNotesCooldown = 1
 DeleteNotesGrade = 5
 DeleteJobGrade = 9
@@ -197,11 +245,32 @@ TransferProperty = 8
 ```
 
 * `AllowedJobs`: Jobs allowed to open and use the archive.
+* `PropertyOnly`: Jobs that can read the archive and use only the Property part (for example a mayor). They cannot write dossiers or notes.
 * `OfficerNotesCooldown`: Minutes between each officer note.
 * `DeleteNotesGrade`: Minimum grade required to remove archive notes.
 * `DeleteJobGrade`: Minimum grade required to delete dossiers.
 * `SeizureProperty`: Minimum grade required to seize/unseize properties and stores.
-* `TransferProperty`: Minimum grade reserved for transfer-related logic.
+* `TransferProperty`: Minimum grade required to transfer houses and stores.
+
+All of these are checked by the server, not by the UI.
+
+### Limits
+
+```lua
+MaxJail = 600
+MaxWork = 500
+MaxFine = 100000
+MaxBounty = 100000
+JailHours = false
+```
+
+* `MaxJail`: Highest jail time an officer may write on a dossier.
+* `MaxWork`: Highest number of forced work tasks.
+* `MaxFine`: Highest fine, in $.
+* `MaxBounty`: Highest bounty, in $.
+* `JailHours`: `false` counts jail time in minutes, `true` in hours.
+
+The server refuses a dossier that goes over a limit.
 
 ### Items & Commands
 
@@ -267,7 +336,7 @@ After adding a new office, restart the resource/server and test the prompt, blip
 Main flow:
 
 1. Officer opens the archive.
-2. Officer searches a citizen.
+2. Officer searches a citizen by first name, last name, date of birth or dossier number. Part of a name is enough, and Enter starts the search.
 3. Officer opens that citizen file.
 4. Officer selects `Add Dossier`.
 5. Officer sets charge, jail, work, fine, bounty, description, and flags.
@@ -279,6 +348,9 @@ Important:
 * `jail` in the dossier remains the original sentence given by the officer.
 * Remaining jail time is tracked separately in `jailtime`.
 * Jail time does not continue while the player is offline.
+* The jail clock runs on the server, so a relog does not free a prisoner.
+* A non-penal dossier is removed by itself once its fine is paid and no jail time or work is left. Penal dossiers stay on record.
+* Deleting a dossier asks twice: the `DELETE` tab becomes `SURE ?` for a few seconds.
 
 ***
 
@@ -314,6 +386,20 @@ This section controls:
 * Job permit area.
 * Boat transport for manual jail.
 * Release position.
+
+Related switches in `config.lua`:
+
+```lua
+AutoJail = true
+AutoEject = true
+AutoTeleport = true
+NpcSpawnDistance = 150.0
+```
+
+* `AutoJail`: The officer can choose automatic jail when creating a dossier.
+* `AutoEject`: Civilians who enter the prison zone without permission are moved out.
+* `AutoTeleport`: Prisoners who leave the prison range are brought back.
+* `NpcSpawnDistance`: Prison NPCs exist only while a player is this close.
 
 ### Prison Work
 
@@ -353,7 +439,10 @@ The archive can:
 
 * List houses.
 * List stores.
-* Seize and unseize them.
+* Seize and unseize them (minimum grade `SeizureProperty`).
+* Transfer them (minimum grade `TransferProperty`).
+
+Set `Property = false` to hide this part of the book completely.
 
 This script updates the database and local archive cache. It does not broadcast refreshes to all players.
 
@@ -370,6 +459,7 @@ Behavior:
 * Notes reset automatically when the resource/server restarts.
 * Notes are synced only to players with jobs listed in `Config.AllowedJobs`.
 * Cooldown is controlled by `OfficerNotesCooldown`.
+* `OfficerNotes = false` hides the board.
 
 ***
 
@@ -422,6 +512,18 @@ If your billing system is different, change only this function.
 
 ## Example Config Recipes
 
+### Change The Book Style
+
+```lua
+BookStyle = "ledger"
+```
+
+### Hide The Create Identity Tab
+
+```lua
+CreateIdentity = false
+```
+
 ### Disable Property Integration
 
 ```lua
@@ -467,6 +569,7 @@ Check:
 * Callback integrations between both resources.
 * SQL imported correctly.
 * Resource start order.
+* The server console: since 3.8 a database problem is written there and the book shows a message instead of waiting.
 
 ### Dossier Is Created But Jail Does Not Start
 
@@ -493,6 +596,13 @@ Check:
 * `SSPlayerShops`.
 * Corresponding database tables.
 
+### The Book Looks Classic After The Update
+
+Check:
+
+* `BookStyle` exists in your `config.lua`.
+* The whole resource folder was replaced (new `UI` folder and new `fxmanifest.lua`).
+
 ### Notebook Item Does Nothing
 
 Check:
@@ -507,11 +617,12 @@ Check:
 
 Before going live, confirm:
 
-* SQL has been imported.
+* SQL has been imported (new install only).
 * `SS-Core` starts before `SS-Archives`.
 * `SS-IdentityCard` starts before `SS-Archives`.
 * `Dev = false`.
 * `Language` is selected.
+* `BookStyle` is selected.
 * Optional integrations are disabled if missing.
 * Archive office works.
 * Notebook item works.
@@ -546,4 +657,3 @@ Good:
 ```lua
 DeleteJobGrade = 9
 ```
-

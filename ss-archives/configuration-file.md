@@ -1,3 +1,7 @@
+---
+description: Default Configuration File config.lua
+---
+
 # Configuration File
 
 ## config.lua
@@ -28,7 +32,20 @@ Config = {
     -- GENERAL SETTINGS
     --=====================================================================
 
-    Dev = true, -- true = extra console logs for testing | false = recommended for live server
+    Dev = false, -- true = extra console logs for testing | false = recommended for live server
+
+    -- Look of the archive book (same pages and buttons, different materials):
+    --   "ledger"   = oxblood leather sheriff's ledger, gilt star, pen ink
+    --   "casefile" = detective agency case file, manila folder, typewriter
+    --   "docket"   = green cloth court docket, engraved capitals
+    --   "classic"  = the original SS-Archives art
+    BookStyle = "casefile",
+
+    -- Parts of the book you can switch off (true = on | false = hidden for everybody and refused by the script):
+    CreateIdentity = true, -- "Create Identity" tab: an officer registers a citizen's identity from the archive
+    OfficerNotes = true, -- "Officer Notes" slip: the notes the officers leave for each other
+    CitizenNotes = true, -- "Notes" paper next to a citizen's page
+    Property = true, -- "Property" slip: houses / shops list, seizure and transfer
 
     -- Available languages included in l/l.lua:
     -- EN / IT / ES / FR / DE / PT / RU / RO
@@ -73,6 +90,15 @@ Config = {
     ShowJailDossier = "showdossier", -- command used to show jail paper while jailed
     HideJailDossier = "hidedossier", -- command used to hide jail paper while jailed
     TimeToCheckJail = 60000, -- milliseconds between jail checks
+    -- Highest values an officer may write on a dossier (the server refuses more).
+    MaxJail = 600, -- minutes
+    MaxWork = 500, -- work tasks
+    MaxFine = 100000, -- $
+    MaxBounty = 100000, -- $
+    JailHours = false, -- false = jail time is counted in minutes | true = in hours
+    CitizensRefresh = 60, -- seconds between two readings of the citizens list from the database
+    NpcSpawnDistance = 150.0, -- prison NPCs exist only while a player is this close (performance)
+
     AutoJail = true, -- true = officer can choose automatic jail when creating a dossier
     ShowJailInfo = true, -- true = jail paper can be shown while jailed
 
@@ -135,7 +161,7 @@ Config = {
             vector2(3315.48, -655.87)
         },
         Zcoords = {42, 54},
-        Debug = true,
+        Debug = false, -- true = draws the zone walls (testing only)
         Blip = -1489164512,
         Pos = {3363.4689941406, -681.2964477539, 46.466829681396},
         Canteen = {3334.93603515625, -658.6146850585938, 45.97416305541992, 281.05603027344},
@@ -168,13 +194,22 @@ Config = {
     },
 }
 
+--=======================================================================
+-- NOTIFICATION HANDLER
+-- Replace this function if your server uses a different notification system.
+--=======================================================================
+
 function ARCHIVESNOTIFY(text)
     TriggerEvent("vorp:TipBottom", text, 5000)
 end
+
+--=======================================================================
+-- FINE / BILLING HANDLER
+-- Replace this if you want another billing destination or another fine system.
+--=======================================================================
 
 function ADDFINES(source, charid, amount, tittle, description)
     TriggerEvent("S!r@#Blu$$-SS-ARCHIVES:SERVER:SENDFINE", source, charid, amount)
 end
 ```
 {% endcode %}
-
