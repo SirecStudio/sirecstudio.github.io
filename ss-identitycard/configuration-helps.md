@@ -17,9 +17,10 @@ SS-IdentityCard includes:
 * Real ID card copies.
 * Fake identity card creation, fake copies, and fake ID removal.
 * Identity card display for the owner and nearby players.
+* Four card styles: 1890 leather booklet, engraved certificate, sheriff's office papers, or the classic card.
 * Immigration stamp in/out support.
 * Fine payment integration.
-* Optional integrations with licenses, housing, boats, player shops, train transport, archives, and jobs panel systems.
+* Optional integrations with licenses, housing, boats, player shops, train transport, archives, community jobs, the jobs panel, and the admin menu.
 * Multi-language support.
 
 ***
@@ -46,7 +47,9 @@ SS-IdentityCard includes:
 * `SS-Boats`
 * `SS-TrainTransport`
 * `SS-Primary`
+* `SS-CommunityJobs`
 * `SS-JoinScene`
+* `SS-Admin`
 
 If you do not use an optional integration, disable it in `config.lua`.
 
@@ -96,6 +99,7 @@ Recommended start order:
 
 ```cfg
 ensure oxmysql
+ensure menuapi
 ensure SS-Core
 ensure SS-IdentityCard
 ```
@@ -201,7 +205,7 @@ PayDeleteFakeId = 1000
 * `FakeIdentityCardItem`: Usable item for fake identity cards.
 * `PayFakeId`: Price for registering a fake ID.
 * `PayFakeCopyId`: Price for a fake ID copy.
-* `Only1FakeId`: Controls whether players can have only one fake ID at a time.
+* `Only1FakeId`: A character can always hold only one fake ID at a time. `true` removes the **delete fake ID** option, so the first fake ID can never be replaced. `false` lets players pay `PayDeleteFakeId` to delete it and register a new one.
 * `PayDeleteFakeId`: Cost to remove a fake identity.
 
 ### Job Privacy Settings
@@ -216,7 +220,51 @@ PoliceJobs = false
 * `BlackListJobs`: Jobs hidden from the visible ID card.
 * `ReplaceBlackListJobs`: Replacement text shown instead of blacklisted jobs.
 * `FakeIdDefaultJob`: Job text always shown on fake IDs.
-* `PoliceJobs`: Jobs allowed to access protected identity interactions. Use `false` to allow everyone.
+* `PoliceJobs`: Jobs allowed to use the immigration stamp and to register a citizen from SS-Archives (checked on the server). Use `false` to allow everyone, or a list such as `{"police", "marshal"}`.
+
+### Staff Settings
+
+```lua
+AdminGroups = {"admin", "superadmin", "moderator", "mod", "owner"}
+```
+
+* `AdminGroups`: Staff groups allowed to delete a player's identity from SS-Admin (checked on the server). Players with the ACE `ssadmin.power`, `group.admin`, `group.superadmin`, `group.mod` or `command` are always allowed.
+
+### Age Settings
+
+```lua
+ServerYear = 1905
+MaxYears = 80
+MinYears = 18
+```
+
+* `ServerYear`: Year printed on registrations and used to calculate the player's age.
+* `MinYears` / `MaxYears`: Youngest and oldest age allowed at registration.
+
+### Card Look Settings
+
+```lua
+UseAnimProp = true
+CardStyle = "leather"
+ShowDistance = 3.0
+NpcSpawnDistance = 80.0
+```
+
+* `UseAnimProp`: Shows a card prop and an animation while a player presents the ID.
+* `CardStyle`: How the card looks on screen: `"leather"` (1890 leather pocket booklet), `"certificate"` (engraved green certificate), `"sheriff"` (sheriff's office papers) or `"classic"` (the original card). Without this key the card stays classic.
+* `ShowDistance`: How close another player must be to see the card you present.
+* `NpcSpawnDistance`: Office NPCs exist only while a player is this close (saves resources).
+
+### Discord Webhook
+
+```lua
+WebHook = ""
+WebHookInfo = "HAS REGISTERED HIS IDENTITY CARD ID WITH NR"
+WebHookUpdate = "HAS UPDATED HIS IDENTITY CARD"
+```
+
+* `WebHook`: Discord webhook URL for the logs. Leave it empty to disable the logs.
+* `WebHookInfo` / `WebHookUpdate`: Text written in the log when a card is registered or updated.
 
 ***
 
@@ -233,6 +281,7 @@ SSPlayerShops = true
 SSBoats = true
 SSTrainTransport = true
 SSPrimary = true
+SSCommunityJobs = true
 ```
 
 If you do not have one of these scripts, set the related option to `false`.
@@ -275,10 +324,10 @@ Important fields:
 
 ### Add A New Office
 
-Copy an existing office and change only the values:
+Copy an existing office, give it the next free number (the default config already has offices `[1]` to `[6]`) and change only the values:
 
 ```lua
-[6] = {
+[7] = {
     City = "Strawberry",
     FakeServices = false,
     Name = "Strawberry NR Office",
@@ -375,6 +424,9 @@ SynSociety = "police"
 SSBank = false
 ```
 
+* `SynSociety`: Job whose society ledger receives the money of paid fines (for example `"police"`). Use `false` to disable it.
+* `SSBank`: Used only when `SynSociety = false`: the money goes to the bank account of the town where the fine was given. Keep `false` unless your bank script uses those town accounts.
+
 ***
 
 ## Exports
@@ -455,6 +507,7 @@ TriggerServerEvent("S!r@#Blu$$-SS-IDENTITYCARD:SERVER:REGISTERID", info)
 SS-IdentityCard also supports these flows:
 
 * Admins can open the registration UI for a player.
+* Staff can delete a player's real or fake identity from `SS-Admin` (allowed: `AdminGroups`, the staff ACEs listed above, or the SS-Admin permission).
 * `SS-JoinScene` can open a forced registration UI flow.
 
 These flows are already handled by the script and should not need changes unless you customize the external resources.

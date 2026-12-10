@@ -14,7 +14,7 @@ Please review the changes before updating, especially if your server uses archiv
 * Added support for forced labor workflows for players with active dossiers from `SS-Archives`.
 * Added fine repayment while working.
 * Added complete README documentation with installation, configuration, and usage instructions.
-* Added multiple language options: `EN`, `RO`, `IT`, `DE`, `FR`, `ES`, and `PT`.
+* Added multiple language options: `EN`, `RO`, `IT`, `DE`, `FR`, `ES`, `PT`, and `RU`.
 
 ***
 
@@ -50,4 +50,4 @@ When a player is assigned to forced labor:
 ## Config & Translations
 
 * Added translation support for multiple languages.
-* Included language options: `EN`, `RO`, `IT`, `DE`, `FR`, `ES`, and `PT`.
+* Included language options: `EN`, `RO`, `IT`, `DE`, `FR`, `ES`, `PT`, and `RU`.

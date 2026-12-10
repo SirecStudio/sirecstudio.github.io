@@ -23,20 +23,25 @@ With **support for fake identities**, immigration stamps, and seamless integrati
 * **In-Game Image Uploading**
   * Players can **upload or update** their ID photo directly in-game.
   * Custom server branding with **server name displayed on the ID**.
+* **1890 Card Styles (NEW in 4.6)**
+  * Choose the look of the card in `config.lua`: **leather** pocket booklet, engraved **certificate**, **sheriff**'s office papers or the **classic** card.
+  * The 1890 styles also show unpaid **fines**, the bearer's signature and the immigration stamp (**ADMITTED / DEPARTED**).
 * **National Registration Offices**
   * **Multiple registration offices** available across major cities, including:
     * **Valentine**
     * **Blackwater**
     * **Rhodes**
     * **Saint Denis**
+    * **Annesburg** (Post Office)
   * **Illegal ID services** available in certain locations for criminals.
 * **Identity Card Management**
   * Players can **pay for a new ID**, request **copies**, or **update their information**.
   * **Admins can configure fees** for registrations, copies, and updates.
-  * Police jobs can be configured to **view and verify** identity cards.
+  * Police jobs can be set as the only jobs allowed to use the **immigration stamp** and to **register citizens** from SS-Archives.
 * **Fully Configurable and Optimized**
   * **Configurable menu keybind and layout** (`right` or `left` alignment).
   * **Blacklist jobs** (e.g., police, marshal) from appearing on ID cards.
   * **Server-specific birth years** and age limits.
-  * **Police access restrictions** to ID verifications.
-  * **Synced with in-game economy**, allowing ID payments to be redirected to police funds.
+  * **Staff-only identity deletion** from SS-Admin (`AdminGroups`).
+  * **8 languages** included: EN, IT, ES, FR, DE, PT, RU, RO.
+  * **Synced with in-game economy**: paid fines go to a job's society account (`SynSociety`, e.g. police).
